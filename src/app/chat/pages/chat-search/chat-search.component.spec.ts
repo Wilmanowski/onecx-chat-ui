@@ -1,39 +1,20 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { QueryList } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms'
-import { NoopAnimationsModule } from '@angular/platform-browser/animations'
+import { FormBuilder } from '@angular/forms'
 import { ActivatedRoute } from '@angular/router'
-import { LetDirective } from '@ngrx/component'
 import { ofType } from '@ngrx/effects'
-import { Store, StoreModule } from '@ngrx/store'
+import { Store } from '@ngrx/store'
 import { MockStore, provideMockStore } from '@ngrx/store/testing'
 import { TranslateService } from '@ngx-translate/core'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 import { firstValueFrom } from 'rxjs'
 
 import { provideUserServiceMock, provideAppStateServiceMock } from '@onecx/angular-integration-interface/mocks'
-import {
-  BreadcrumbService,
-  buildSearchCriteria,
-  ColumnType,
-  AngularAcceleratorModule
-} from '@onecx/angular-accelerator'
+import { BreadcrumbService, buildSearchCriteria, ColumnType } from '@onecx/angular-accelerator'
 import { UserService } from '@onecx/angular-integration-interface'
-import {
-  AlwaysGrantPermissionChecker,
-  PortalPageComponent,
-  PermissionService,
-  HAS_PERMISSION_CHECKER
-} from '@onecx/angular-utils'
-
-import { DialogService } from 'primeng/dynamicdialog'
-import { TooltipModule } from 'primeng/tooltip'
-import { InputTextModule } from 'primeng/inputtext'
-import { SelectModule } from 'primeng/select'
-import { FloatLabelModule } from 'primeng/floatlabel'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
+import { AlwaysGrantPermissionChecker, PermissionService, HAS_PERMISSION_CHECKER } from '@onecx/angular-utils'
 
 import { ChatSearchActions } from './chat-search.actions'
 import { chatSearchColumns } from './chat-search.columns'
@@ -93,25 +74,8 @@ describe('ChatSearchComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        ChatSearchComponent,
-        AngularAcceleratorModule,
-        PortalPageComponent,
-        TooltipModule,
-        InputTextModule,
-        SelectModule,
-        FloatLabelModule,
-        LetDirective,
-        ReactiveFormsModule,
-        StoreModule.forRoot({}),
-        TranslateTestingModule.withTranslations({
-          en: require('./src/assets/i18n/en.json'),
-          de: require('./src/assets/i18n/de.json')
-        }).withDefaultLanguage('en'),
-        NoopAnimationsModule
-      ],
+      imports: [ChatSearchComponent],
       providers: [
-        DialogService,
         PermissionService,
         provideAppStateServiceMock(),
         provideHttpClient(),
@@ -126,7 +90,11 @@ describe('ChatSearchComponent', () => {
         {
           provide: HAS_PERMISSION_CHECKER,
           useClass: AlwaysGrantPermissionChecker
-        }
+        },
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        })
       ]
     }).compileComponents()
 
@@ -355,7 +323,7 @@ describe('ChatSearchComponent', () => {
 
     component.search(component.chatSearchFormGroup)
 
-    const searchCriteria = buildSearchCriteria(formValue.getRawValue(), new QueryList(), {
+    const searchCriteria = buildSearchCriteria(formValue.getRawValue(), [], {
       removeNullValues: true
     })
     store.scannedActions$.pipe(ofType(ChatSearchActions.searchButtonClicked)).subscribe((a) => {

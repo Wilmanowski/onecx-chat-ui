@@ -12,11 +12,12 @@ import {
   OnChanges,
   Output,
   SimpleChanges,
-  ViewChild
+  ViewChild,
+  inject
 } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms'
-import { TranslateModule, TranslateService } from '@ngx-translate/core'
+import { TranslateModule } from '@ngx-translate/core'
 
 import { AvatarModule } from 'primeng/avatar'
 import { ButtonModule } from 'primeng/button'
@@ -24,6 +25,8 @@ import { CardModule } from 'primeng/card'
 import { InputTextModule } from 'primeng/inputtext'
 import { SelectModule } from 'primeng/select'
 import { TextareaModule } from 'primeng/textarea'
+
+import { AngularAcceleratorModule } from '@onecx/angular-accelerator'
 
 import { ChatAgent } from 'src/app/chat/pages/chat-assistant/chat-assistant.state'
 import { ChatMessage } from './chat.viewmodel'
@@ -38,6 +41,7 @@ import { voiceCaptureSupported } from '../../services/voice.service'
 @Component({
   selector: 'app-chat',
   imports: [
+    AngularAcceleratorModule,
     AvatarModule,
     ButtonModule,
     CardModule,
@@ -61,6 +65,10 @@ import { voiceCaptureSupported } from '../../services/voice.service'
   styleUrls: ['./chat.component.scss', './chat-input.scss', './chat-message-content.scss', './chat-streaming.scss']
 })
 export class ChatComponent implements AfterViewInit, AfterViewChecked, OnChanges {
+  private readonly chatScrollService = inject(ChatScrollService)
+  private readonly changeDetectorRef = inject(ChangeDetectorRef)
+  private readonly destroyRef = inject(DestroyRef)
+
   @Input()
   chatId: string | undefined
 
@@ -144,12 +152,7 @@ export class ChatComponent implements AfterViewInit, AfterViewChecked, OnChanges
   public unreadCount = 0
   private scrollAfterRender: ScrollBehavior | null = null
 
-  constructor(
-    private readonly translateService: TranslateService,
-    private readonly chatScrollService: ChatScrollService,
-    private readonly changeDetectorRef: ChangeDetectorRef,
-    private readonly destroyRef: DestroyRef
-  ) {
+  constructor() {
     this.formGroup = new FormGroup({
       message: new FormControl(null, [Validators.minLength(1), Validators.maxLength(255), Validators.required])
     })
@@ -279,5 +282,9 @@ export class ChatComponent implements AfterViewInit, AfterViewChecked, OnChanges
     this.chatScrollService.scrollToBottom(behavior)
     this.chatScrollService.resetToBottom()
     this.changeDetectorRef.markForCheck()
+  }
+
+  isAgentTranslationKey(labelKey: string): boolean {
+    return !!labelKey?.startsWith('CHAT.')
   }
 }

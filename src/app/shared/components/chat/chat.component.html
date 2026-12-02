@@ -123,13 +123,21 @@
               optionLabel="labelKey"
               (ngModelChange)="agentSelected.emit($event)"
               [placeholder]="'CHAT.AGENTS.PLACEHOLDER' | translate"
-              styleClass="agent-select"
+              class="agent-select"
             >
               <ng-template pTemplate="selectedItem" let-option>
-                <span>{{ option?.labelKey | translate }}</span>
+                @if (isAgentTranslationKey(option?.labelKey)) {
+                  <span>{{ option.labelKey | translate }}</span>
+                } @else {
+                  <span>{{ option?.labelKey }}</span>
+                }
               </ng-template>
               <ng-template pTemplate="item" let-agent>
-                <span>{{ agent.labelKey | translate }}</span>
+                @if (isAgentTranslationKey(agent.labelKey)) {
+                  <span>{{ agent.labelKey | translate }}</span>
+                } @else {
+                  <span>{{ agent.labelKey }}</span>
+                }
               </ng-template>
             </p-select>
           }
@@ -164,7 +172,7 @@
             <p-button
               icon="pi pi-send"
               [rounded]="true"
-              styleClass="send-button"
+              class="send-button"
               (onClick)="sendButtonClicked()"
               [disabled]="formGroup.invalid || sendMessageDisabled"
               [ariaLabel]="(sendMessageDisabled ? 'CHAT.ACTIONS.SEND_DISABLED' : 'CHAT.ACTIONS.SEND') | translate"
